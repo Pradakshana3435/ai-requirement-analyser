@@ -94,6 +94,38 @@ How to read this:
   5 planted; many are plausible but over-reported, especially on dependency statements.
 - **Speed.** All calls on this run were uncached, but the free tier limits requests, so 7 to 104 s
   per document mostly reflects rate-limit waits.
+## 3c. Vague-word rule detector (measured)
+
+A rule-based detector (`analysis/vague_words.py`, switch `VAGUE_RULES`, default on) flags
+vague words such as "fast" and "user-friendly" and merges them into the model's "ambiguous"
+finding for the same requirement. It was measured by running the same code with the rules off
+(`VAGUE_RULES=0`) and on, each into its own results folder, on the same cached model output.
+
+| Set | Rules | Ambiguous predicted | Ambiguous precision | Ambiguous recall | Overall precision / recall |
+| --- | --- | --- | --- | --- | --- |
+| 22 tuned documents | off | 39 | 71.8% | 93.3% | 59.3% / 89.9% |
+| 22 tuned documents | on | 40 | 70.0% | 93.3% | 58.8% / 89.9% |
+| 5 held-out documents | off | 15 | 46.7% | 100.0% | 44.0% / 88.0% |
+| 5 held-out documents | on | 15 | 46.7% | 100.0% | 44.0% / 88.0% |
+
+**Result: no measurable benefit.** On the tuned set the rules added one extra ambiguous finding,
+which was a false positive (precision -1.8 points). On the held-out set the results were
+identical. The model already catches almost all planted vague wording (recall 93.3% and 100%),
+so there was little for the rules to add. The detector is kept because it is deterministic and
+free, and it does not reduce recall, but no accuracy gain is claimed for it. The word list was
+not changed after seeing these results.
+
+**Caveats.**
+
+- The absolute figures in this section differ from sections 3 and 3b (for example, "incomplete"
+  predictions rose from 32 to 48 on the tuned set, and held-out overall precision and recall are
+  lower than in section 3b). The model was re-run for these measurements, and results vary
+  between runs even with the same code. The cause of the difference has not been investigated.
+  Sections 3 and 3b remain the reference runs; only the within-section on/off comparison above
+  is a like-for-like test.
+- The suggestion and new-fact figures from these runs are not used. The suggestion stage hit the
+  provider's daily token limit partway through the held-out runs.
+- Same limits as the rest of this report: small samples, labels written by the author.
 
 ## 4. Changes made during evaluation and their effect
 
@@ -105,6 +137,8 @@ How to read this:
 | Classification prompt with sharper definitions | Business rules called functional, constraints mostly wrong | Type accuracy 81.8% to 90.6% |
 | Classification reads the original quote | Rewritten text had lost the "Assumption:" prefix | Type accuracy 93.4%; assumptions 4/9 to 9/9 |
 | Schema accepts acceptance criteria returned as objects | One batch of suggestions failed in one document | Pipeline warnings 8 down |
+
+| Rule-based vague-word detector merged into the quality stage | Catch vague wording deterministically | No measurable change (section 3c); kept, no gain claimed |
 
 ## 5. Good examples
 
@@ -138,6 +172,9 @@ How to read this:
   long specifications remain untested.
 - **Other:** scanned PDFs are unsupported; session state is lost on browser refresh; conflicts
   between requirements with almost no shared wording can still be missed.
+- **Run-to-run variation.** Re-running the model on the same documents changed issue counts
+  noticeably (for example "incomplete" predictions 32 versus 48 on the tuned set), so differences
+  of a few points between runs should not be read as real improvements.
 
 ## 7. Conclusions
 
