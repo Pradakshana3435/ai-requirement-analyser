@@ -6,6 +6,8 @@ From the project root:
     python -m eval.run_eval --only eval_03  (one document)
     python -m eval.run_eval --force         (ignore saved results)
     python -m eval.run_eval --score-only    (rebuild the report from saved results)
+    python -m eval.run_eval --tag rules     (write to output/eval_rules instead of output/eval,
+                                             so a new run never mixes with older saved results)
 """
 import argparse
 import glob
@@ -30,10 +32,14 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--score-only", action="store_true")
     ap.add_argument("--data", default="data/eval")
+    ap.add_argument("--tag", default="",
+                    help="suffix for the output folder, e.g. 'rules' -> output/eval_rules")
     args = ap.parse_args()
     DOCS, GOLD = f"{args.data}/docs", f"{args.data}/gold"
     set_name = os.path.basename(os.path.normpath(args.data))
     OUT = "output/eval" if set_name == "eval" else f"output/{set_name}"
+    if args.tag:
+        OUT = f"{OUT}_{args.tag}"
 
     from ingest.extract import extract_text
     from models import AnalysisResult
