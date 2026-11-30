@@ -54,15 +54,32 @@ guessing.
   Acceptance Criteria, Clarification Questions, Traceability, Review Status, and an
   appendix of rejected items.
 
-## 3. What the findings mean
+## 3. Saving your work
 
-- **Ambiguous**: vague words such as "fast", "user friendly", "as needed".
+Your review (accepted, edited and rejected items) can be saved to a file and loaded later,
+so you can stop and continue without running the analysis again.
+
+- **Save session**: in the sidebar session panel, click **Save session**. A JSON file is
+  downloaded. It contains the document text, all findings and suggestions, and your review
+  status and edits. Keep it somewhere safe; it contains your document text, so treat it as
+  confidential if the document is.
+- **Load a session**: in the same panel, choose a saved file. The app opens on **3. Review**
+  with your statuses and edits restored. Nothing is sent to the AI provider when you load.
+- **Start over**: clears the current work. Save first if you want to keep it.
+- If you choose a file that is not a session file, a red error message is shown and your
+  current work is not changed.
+- Refreshing the browser clears the app. Saved files are not affected.
+
+## 4. What the findings mean
+
+- **Ambiguous**: vague words such as "fast", "user friendly", "as needed". A fixed word list
+  also checks for common vague words; those findings start with "Vague wording (rule-based)".
 - **Incomplete**: key information is missing (who, how much, when, what happens on failure).
 - **Duplicate**: two requirements say the same thing.
 - **Conflict**: two requirements cannot both be true (for example 2 days vs 5 days).
 - **Non testable**: no measurable pass or fail condition exists.
 
-## 4. Good practice
+## 5. Good practice
 
 - The tool can miss issues, especially conflicts between requirements that share few
   words. Treat it as a second reader, not a replacement for your judgement.
@@ -71,7 +88,7 @@ guessing.
   to the AI provider. Use sanitised text for trials.
 - Keep your API key in the `.env` file only. Never share it.
 
-## 5. Troubleshooting
+## 6. Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
@@ -79,3 +96,4 @@ guessing.
 | Analysis failed with an API error | Check `.env` for a valid key and model name. |
 | A requirement is missing | Check the quote in the source; report it as a splitting error. |
 | Report buttons do nothing | Run an analysis first on the Input step. |
+| Lost my work after refreshing the browser | Load your saved session file from the sidebar. If you did not save one, run the analysis again. |
