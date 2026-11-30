@@ -5,3 +5,7 @@ output/
 __pycache__/
 .pytest_cache/
 .vscode/
+
+try_*.py
+smoke_test.py
+list_models.py
