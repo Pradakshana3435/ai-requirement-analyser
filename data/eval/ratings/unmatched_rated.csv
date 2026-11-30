@@ -1,0 +1,44 @@
+﻿document,kind,requirements,requirement_text,reason,valid_yes_no
+eval_01,incomplete,REQ-007,The system depends on the university student database for member records.,No details are given about how the system will use the university student database.,no
+eval_02,incomplete,REQ-007,Patient records must be encrypted at rest and in transit.,Does not specify encryption algorithms or standards to be used,yes
+eval_03,incomplete,REQ-006,The app should handle a large number of users.,Missing specific capacity value or performance criteria.,no
+eval_03,incomplete,REQ-007,The app depends on a third party maps service for routing.,No behavior defined if the third‑party maps service fails.,yes
+eval_04,non_testable,REQ-003,The system should notify the relevant people when needed.,No measurable criteria for when or how notifications occur.,no
+eval_04,ambiguous,REQ-007,The portal integrates with the existing payroll system.,"The term ""integrates"" does not define the scope or method of integration.",yes
+eval_05,non_testable,REQ-008,The app must comply with applicable banking regulations.,Compliance cannot be verified without concrete criteria or standards.,yes
+eval_06,ambiguous,REQ-001,Customers can browse restaurants near their location.,"The term ""near"" is vague and can be interpreted differently.",no
+eval_06,ambiguous,REQ-003,Customers can track their order status in real time.,"""Real time"" is not defined and is subjective.",no
+eval_06,non_testable,REQ-003,Customers can track their order status in real time.,No measurable criteria are provided for what constitutes real‑time tracking.,no
+eval_06,ambiguous,REQ-006,Delivery partners are assigned based on proximity.,"""Based on proximity"" does not specify how proximity is measured or thresholds used.",yes
+eval_06,ambiguous,REQ-007,The platform depends on the payment gateway for online payments.,"The statement ""depends on the payment gateway"" is vague about the nature of the dependency.",no
+eval_06,non_testable,REQ-007,The platform depends on the payment gateway for online payments.,No measurable criteria are provided to verify the dependency behavior.,yes
+eval_06,ambiguous,REQ-009,Customers can browse restaurants close to where they are.,"The phrase ""close to where they are"" is vague and lacks a defined distance.",yes
+eval_07,incomplete,REQ-002,"Instructors can upload videos, slides and assignments.","Missing details on allowed file types, size limits, or validation rules for uploads.",yes
+eval_07,non_testable,REQ-003,Videos must be encoded so they play on low bandwidth connections.,No measurable target is provided to verify the encoding requirement.,yes
+eval_07,ambiguous,REQ-007,"The portal must support 2,000 concurrent students without degradation.","""Without degradation"" is subjective and undefined.",yes
+eval_07,non_testable,REQ-007,"The portal must support 2,000 concurrent students without degradation.",No quantitative criteria are given to measure degradation.,yes
+eval_07,incomplete,REQ-008,The system relies on the college single sign on service.,Missing fallback or error handling details if the SSO service is unavailable.,yes
+eval_08,ambiguous,REQ-007,The system must be built on the company's existing cloud platform.,"""Existing cloud platform"" is vague and does not specify which platform.",yes
+eval_08,incomplete,REQ-007,The system must be built on the company's existing cloud platform.,The specific cloud platform to be used is not identified.,yes
+eval_10,incomplete,REQ-002,Passengers can check in online from 24 hours before departure.,Missing end time for the online check‑in window,yes
+eval_10,ambiguous,REQ-006,Extra baggage is charged at the standard rate.,"""Standard rate"" is undefined and may vary",yes
+eval_10,non_testable,REQ-006,Extra baggage is charged at the standard rate.,No numeric value or criteria for the rate is given,yes
+eval_10,ambiguous,REQ-007,The system depends on the airline reservation system for passenger data.,"The phrase ""depends on"" does not specify how the dependency is satisfied",no
+eval_10,non_testable,REQ-008,The service must handle peak load around holidays.,No measurable metric for peak load handling is provided,yes
+eval_12,incomplete,REQ-002,Users can create schedules for devices.,"Missing details on schedule parameters such as time granularity, recurrence, and conflict handling.",yes
+eval_13,incomplete,REQ-002,Parents receive a message when their child is marked absent.,The statement does not specify how the message is delivered or its content.,yes
+eval_13,non_testable,REQ-004,Attendance data should be stored for an appropriate period.,No measurable target is given for the storage period.,yes
+eval_14,incomplete,REQ-008,The system depends on the payment gateway for card payments.,Does not specify behavior or fallback if the payment gateway is unavailable.,yes
+eval_15,non_testable,REQ-007,Tax is deducted according to the rules.,The requirement lacks a measurable criterion for tax deduction correctness.,yes
+eval_15,ambiguous,REQ-008,Payroll data must be accessible only to authorised HR staff.,"""Authorised HR staff"" is not defined, making the access restriction unclear.",yes
+eval_15,incomplete,REQ-008,Payroll data must be accessible only to authorised HR staff.,The requirement does not specify how authorization is determined or enforced.,no
+eval_15,conflict,"REQ-002, REQ-003",Payslips are generated automatically at the end of each month. / Payslips must be generated on the last working day of each month.,Different required dates for payslip generation,no
+eval_16,incomplete,REQ-007,The app depends on the turnstile vendor's API for door access.,The requirement does not specify behavior when the vendor API is unavailable.,yes
+eval_17,ambiguous,REQ-001,Patients can start a video consultation with an available doctor.,"The term ""available doctor"" is vague and can be interpreted in multiple ways.",yes
+eval_17,non_testable,REQ-002,Video quality must adapt to the patient's bandwidth.,No measurable criteria are given for the adaptation of video quality.,yes
+eval_17,non_testable,REQ-006,The platform must be HIPAA compliant.,Compliance is stated without measurable verification criteria.,no
+eval_18,non_testable,REQ-003,The system should integrate with other tools.,No measurable criteria are provided to verify the integration.,no
+eval_19,incomplete,REQ-001,Drivers can reserve a parking space for a chosen time window.,Missing details on how the time window is selected and any limits.,yes
+eval_19,ambiguous,REQ-002,The entry gate opens automatically when it reads a valid reservation.,"The term ""valid reservation"" is not defined.",yes
+eval_19,incomplete,REQ-007,The system depends on the camera vendor's recognition software.,The dependency on vendor software lacks details on integration and fallback.,no
+eval_21,incomplete,REQ-007,The billing system depends on the meter data management system.,The statement does not specify the integration method or handling of failures.,no
