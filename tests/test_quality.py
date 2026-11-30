@@ -26,6 +26,7 @@ def fake(items):
 
 
 def test_grounded_finding_has_valid_evidence(monkeypatch):
+    monkeypatch.setattr(quality, "USE_RULES", False)
     doc, reqs = setup()
     monkeypatch.setattr(quality, "call_json", fake([
         FindingItem(req_id="REQ-001", kind="Ambiguous", severity="High",
@@ -39,6 +40,7 @@ def test_grounded_finding_has_valid_evidence(monkeypatch):
 
 
 def test_invented_quote_is_kept_but_not_grounded(monkeypatch):
+    monkeypatch.setattr(quality, "USE_RULES", False)
     doc, reqs = setup()
     monkeypatch.setattr(quality, "call_json", fake([
         FindingItem(req_id="REQ-002", kind="incomplete", reason="No payment methods.",
@@ -50,6 +52,7 @@ def test_invented_quote_is_kept_but_not_grounded(monkeypatch):
 
 
 def test_open_questions_are_skipped(monkeypatch):
+    monkeypatch.setattr(quality, "USE_RULES", False)
     doc, reqs = setup()
     reqs[1].type = ReqType.OPEN_QUESTION
     seen = []
@@ -64,6 +67,7 @@ def test_open_questions_are_skipped(monkeypatch):
 
 
 def test_duplicates_and_unhandled_kinds(monkeypatch):
+    monkeypatch.setattr(quality, "USE_RULES", False)
     doc, reqs = setup()
     monkeypatch.setattr(quality, "call_json", fake([
         FindingItem(req_id="REQ-001", kind="ambiguous", reason="a", quote="fast"),
