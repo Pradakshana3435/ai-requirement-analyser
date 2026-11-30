@@ -1,5 +1,7 @@
 # AI Requirement Analyser
 
+![tests](https://github.com/Pradakshana3435/ai-requirement-analyser/actions/workflows/tests.yml/badge.svg)
+
 A proof of concept that helps Business Analysts turn unstructured business requirements into
 clear, structured and reviewable requirements. It classifies requirements, finds ambiguous,
 incomplete, duplicate, conflicting and non-testable ones, and suggests improved requirements,
