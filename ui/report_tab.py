@@ -1,5 +1,5 @@
 import streamlit as st
-
+from audit import to_csv as audit_to_csv
 from export.report import build_sections, to_csv, to_docx, to_markdown
 
 RESULT_KEY = "result"  # change this to the key your review_tab.py uses
@@ -52,4 +52,25 @@ def render_report_tab():
         file_name=f"{base}_report.md",
         mime="text/markdown",
         width="stretch",
+    )
+
+    st.markdown("**Audit log**")
+    events = result.audit_log
+    st.caption(f"{len(events)} review action(s) recorded." if events
+               else "No review actions recorded yet. Accept, edit or reject items on the Review tab.")
+    if events:
+        with st.expander("Show history (newest first)"):
+            st.dataframe(
+                [{"time (UTC)": e.timestamp, "reviewer": e.actor, "item": e.item_id,
+                  "change": f"{e.old_status.value} → {e.new_status.value}", "what": e.item_label}
+                 for e in reversed(events)],
+                hide_index=True,
+                width="stretch",
+            )
+    st.download_button(
+        "Download audit log (.csv)",
+        data=audit_to_csv(result).encode("utf-8-sig"),
+        file_name=f"{base}_audit_log.csv",
+        mime="text/csv",
+        disabled=not events,
     )

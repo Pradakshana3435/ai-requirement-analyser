@@ -7,6 +7,8 @@ RESULT_KEY = "result"  # the same key the other tabs use
 
 
 def render_session_panel():
+    st.text_input("Reviewer name (optional)", key="reviewer",
+                  help="Recorded in the audit log with every accept, edit and reject.")
     st.markdown("**Session**")
 
     notice = st.session_state.pop("session_notice", None)

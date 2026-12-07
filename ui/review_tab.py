@@ -3,7 +3,7 @@ import html
 import re
 
 import streamlit as st
-
+from audit import set_status as record_status
 from models import ReviewStatus
 
 STATUSES = ["pending", "accepted", "edited", "rejected"]
@@ -45,21 +45,21 @@ def _as_list(x):
     return [x]
 
 
+def _actor():
+    return str(st.session_state.get("reviewer", "")).strip()
+
+
 def _set_status(obj, name):
     if name == "accepted" and getattr(obj, "edited_content", None):
         name = "edited"  # an analyst-edited item stays "edited"
-    try:
-        obj.review_status = ReviewStatus(name)
-    except ValueError:
-        obj.review_status = ReviewStatus[name.upper()]
+    record_status(st.session_state["result"], obj, ReviewStatus(name), actor=_actor())
 
 
 def _save_edit(obj, text_key):
     text = str(st.session_state.get(text_key, "")).strip()
     if not text or text == str(obj.content).strip():
         return
-    obj.edited_content = text
-    _set_status(obj, "edited")
+    record_status(st.session_state["result"], obj, ReviewStatus.EDITED, edited_content=text, actor=_actor())
 
 
 def _focus(key):
