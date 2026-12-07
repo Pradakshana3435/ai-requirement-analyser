@@ -101,6 +101,18 @@ class Suggestion(BaseModel):
     def final_content(self) -> str:
         return self.edited_content if self.edited_content else self.content
 
+class AuditEvent(BaseModel):
+    """One review action: who changed what, when, and from which state to which."""
+    event_id: str = Field(default_factory=lambda: new_id("EVT"))
+    timestamp: str                     # UTC, ISO 8601
+    item_type: str                     # "requirement", "finding" or "suggestion"
+    item_id: str
+    item_label: str = ""               # short text so the log is readable on its own
+    old_status: ReviewStatus
+    new_status: ReviewStatus
+    before: Optional[str] = None       # content before an edit
+    after: Optional[str] = None        # content after an edit
+    actor: str = ""                    # reviewer name, if given
 
 class AnalysisResult(BaseModel):
     document: Document
@@ -109,3 +121,4 @@ class AnalysisResult(BaseModel):
     suggestions: List[Suggestion] = Field(default_factory=list)
     summary: str = ""
     warnings: List[str] = Field(default_factory=list)    
+    audit_log: List[AuditEvent] = Field(default_factory=list)
