@@ -59,6 +59,8 @@ assumptions, 7 open questions and 30 non-functional requirements were typed corr
   algorithm not specified". The author judged all 43 unmatched findings: 29 (67%) were valid, which gives an **adjusted
   precision of about 88.5%** (raw 64.8%). These judgements were made by the author, so they are
   subjective and not independent; a Business Analyst's rating would be stronger.
+  The ratings are in `data/eval/ratings/unmatched_rated.csv` and the figure is reproduced with
+  `python tools\rating_summary.py`.
 - **Unsupported rate.** Includes suggestions the new-fact check could not run on (after rate-limit
   failures), which are conservatively left as unsupported. Pipeline warnings: 5.
 - **Speed.** Average 25.3 s per document on the free tier. This is not a cold-cache benchmark:
