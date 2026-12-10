@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.vscode
+
+# secrets and local data: never inside the image
+.env
+.cache
+output
+
+# scratch files
+try_*.py
+smoke_test.py
+list_models.py
