@@ -1,7 +1,7 @@
 import streamlit as st
 from audit import to_csv as audit_to_csv
 from export.report import build_sections, to_csv, to_docx, to_markdown
-
+from export.jira import to_jira_csv
 RESULT_KEY = "result"  # change this to the key your review_tab.py uses
 
 
@@ -54,6 +54,16 @@ def render_report_tab():
         width="stretch",
     )
 
+    st.markdown("**Send to a tracker**")
+    st.caption("Rows for Jira or similar tools. Only reviewed (accepted or edited) suggestions are included; "
+               "rejected requirements are left out.")
+    st.download_button(
+        "Download tracker CSV (Jira)",
+        data=to_jira_csv(result).encode("utf-8-sig"),
+        file_name=f"{base}_jira.csv",
+        mime="text/csv",
+    )
+    
     st.markdown("**Audit log**")
     events = result.audit_log
     st.caption(f"{len(events)} review action(s) recorded." if events
