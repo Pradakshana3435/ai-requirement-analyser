@@ -1,4 +1,3 @@
-#pipeline.py
 from typing import Callable, Optional
 from concurrent.futures import ThreadPoolExecutor
 from analysis.classify import classify_requirements
@@ -9,6 +8,7 @@ from analysis.summary import summarize
 from ingest.split import split_requirements
 from llm.client import LLMError
 from models import AnalysisResult, Document
+from stable_ids import assign_stable_ids
 from validate.new_facts import check_new_facts
 import config
 
@@ -24,7 +24,13 @@ def _safe(label: str, fn, default, result: AnalysisResult):
         return default
 
 
-def run_analysis(doc: Document, progress: Optional[ProgressFn] = None) -> AnalysisResult:
+def run_analysis(
+    doc: Document,
+    progress: Optional[ProgressFn] = None,
+    previous: Optional[AnalysisResult] = None,
+) -> AnalysisResult:
+    """Analyse a document. If `previous` (an earlier result for an earlier version of the
+    same document) is given, requirements that match one in it keep its stable_id."""
     def step(name: str, fraction: float) -> None:
         if progress:
             progress(name, fraction)
@@ -35,6 +41,7 @@ def run_analysis(doc: Document, progress: Optional[ProgressFn] = None) -> Analys
     reqs, warnings = split_requirements(doc)  # failure here stops the run
     result.requirements = reqs
     result.warnings += warnings
+    assign_stable_ids(result, previous=previous)  # no model call; works from the wording alone
     if not reqs:
         result.warnings.append("No requirements were found in this document.")
         step("Done", 1.0)

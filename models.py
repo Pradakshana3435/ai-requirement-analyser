@@ -73,6 +73,7 @@ class Requirement(BaseModel):
     type: Optional[ReqType] = None
     source_span: Optional[SourceSpan] = None
     review_status: ReviewStatus = ReviewStatus.PENDING
+    stable_id: Optional[str] = None
 
 
 class Finding(BaseModel):
@@ -84,6 +85,7 @@ class Finding(BaseModel):
     evidence: List[SourceSpan] = Field(default_factory=list)
     grounded: bool = False
     review_status: ReviewStatus = ReviewStatus.PENDING
+
 
 
 class Suggestion(BaseModel):
