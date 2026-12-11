@@ -193,22 +193,29 @@ def render_report(metrics, per_doc, seconds, failed):
 
 
 def review_sheet(results, per_kind=1, max_rows=40):
-    """CSV of suggestions for a Business Analyst to rate by hand, sampled across all documents."""
+    """CSV of suggestions for a Business Analyst to rate by hand, sampled across all documents.
+    Each row carries the requirement text and its source quote so the rater needs nothing else."""
     rows = []
     for name, result in results:
+        reqs = {r.req_id: r for r in getattr(result, "requirements", [])}
         seen = Counter()
         for s in result.suggestions:
             k = _v(s.kind)
             if seen[k] >= per_kind:
                 continue
             seen[k] += 1
-            rows.append([name, s.req_id, k, getattr(s, "content", ""), "", "", ""])
+            req = reqs.get(s.req_id)
+            span = getattr(req, "source_span", None)
+            rows.append([name, s.req_id,
+                         getattr(req, "text", ""),
+                         getattr(span, "quote", ""),
+                         k, getattr(s, "content", ""), "", "", ""])
     if len(rows) > max_rows:
         step = len(rows) / max_rows
         rows = [rows[int(i * step)] for i in range(max_rows)]
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["document", "requirement", "kind", "suggestion",
+    w.writerow(["document", "requirement", "requirement_text", "source_quote", "kind", "suggestion",
                 "usefulness_1_to_5", "accurate_yes_no", "notes"])
     w.writerows(rows)
     return buf.getvalue()
