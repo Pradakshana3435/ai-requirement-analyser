@@ -16,7 +16,7 @@ import os
 import sys
 import time
 
-from eval.metrics import aggregate, render_report, review_sheet, score_document
+from eval.metrics import aggregate, findings_sheet, render_report, review_sheet, score_document
 
 DOCS = "data/eval/docs"
 GOLD = "data/eval/gold"
@@ -98,7 +98,10 @@ def main():
         f.write(report)
     with open(f"{OUT}/review_sheet.csv", "w", encoding="utf-8-sig", newline="") as f:
         f.write(review_sheet(results))
+    with open(f"{OUT}/findings_sheet.csv", "w", encoding="utf-8-sig", newline="") as f:
+        f.write(findings_sheet(results))
     print(f"\nWrote {OUT}/report.md and {OUT}/review_sheet.csv")
+
 
 
 if __name__ == "__main__":

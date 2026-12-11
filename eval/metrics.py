@@ -219,3 +219,40 @@ def review_sheet(results, per_kind=1, max_rows=40):
                 "usefulness_1_to_5", "accurate_yes_no", "notes"])
     w.writerows(rows)
     return buf.getvalue()
+
+
+def findings_sheet(results, max_rows=40):
+    """CSV of the issues the analyser reported, for a Business Analyst to judge by hand.
+    Spread evenly over the issue kinds and over the documents, so every kind is represented."""
+    by_kind = defaultdict(list)
+    for name, result in results:
+        reqs = {r.req_id: r for r in getattr(result, "requirements", [])}
+        for f in result.findings:
+            ids = list(f.req_ids)
+            texts = [f"{i}: {getattr(reqs.get(i), 'text', '')}" if len(ids) > 1
+                     else getattr(reqs.get(i), "text", "") for i in ids]
+            quotes = []
+            for i in ids:
+                span = getattr(reqs.get(i), "source_span", None)
+                quote = getattr(span, "quote", "")
+                quotes.append(f"{i}: {quote}" if len(ids) > 1 else quote)
+            by_kind[_v(f.kind)].append([
+                name, ", ".join(ids), " | ".join(texts), " | ".join(quotes),
+                _v(f.kind), _v(getattr(f, "severity", "")), getattr(f, "reason", ""), "", "", ""])
+
+    kinds = [k for k in ISSUE_KINDS if by_kind.get(k)]
+    rows = []
+    if kinds:
+        quota = max(1, max_rows // len(kinds))
+        for k in kinds:
+            items = by_kind[k]
+            if len(items) > quota:
+                step = len(items) / quota
+                items = [items[int(i * step)] for i in range(quota)]
+            rows += items
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["document", "requirement", "requirement_text", "source_quote", "kind", "severity",
+                "reason_given_by_tool", "real_issue_yes_no", "usefulness_1_to_5", "notes"])
+    w.writerows(rows[:max_rows])
+    return buf.getvalue()
