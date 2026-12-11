@@ -172,7 +172,7 @@ not changed after seeing these results.
   them, so those figures are optimistic. The held-out set (section 3b) is messier but small, and
   was written by the AI assistant, not by an independent person. Real emails, meeting notes and
   long specifications remain untested.
-- **Other:** scanned PDFs are unsupported; session state is lost on browser refresh; conflicts
+- **Other:** scanned PDFs are unsupported; work is not saved automatically (a session can be saved to a file); conflicts
   between requirements with almost no shared wording can still be missed.
 - **Run-to-run variation.** Re-running the model on the same documents changed issue counts
   noticeably (for example "incomplete" predictions 32 versus 48 on the tuned set), so differences
@@ -186,6 +186,24 @@ detecting what is missing from a short requirement and over-reporting issues (wh
 must review). Results on five unseen documents were consistent with those on the tuned set. It is suitable as an assistant that proposes findings for human review, which is
 how the application is designed to be used.
 
+## 7b. Modules added after the evaluation
+
+Audit trail, session save/load, tracker (Jira) CSV export, stable requirement IDs, version compare
+and Docker packaging were added after the measurements in sections 3 and 3b. None of them changes a
+model prompt or the model's output, so those results still apply to the analysis itself. The
+rule-based vague-wording check does change the findings and was measured separately (see above).
+
+These modules are checked by automated tests (no model calls) and by manual use of the screens, not
+by the evaluation set. Specifically:
+
+- The audit trail, tracker export and version compare have unit tests of their rules (for example:
+  rejected items are left out of the tracker CSV; a reworded requirement is reported as reworded,
+  not as one removed plus one new).
+- Version compare matches requirements by wording similarity (80% threshold, chosen by judgement,
+  not tuned on data). It has not been measured on real revised documents, and because the model
+  splits the text, two runs of the same document can differ slightly.
+- The Docker image was built and run once on one Windows machine.
+
 ## 8. To complete before submission
 
 1. **Adjusted precision.** Done by the author: 29 of 43 unmatched findings valid, adjusted
@@ -197,3 +215,5 @@ how the application is designed to be used.
    independent person, ideally from real (sanitised) material.
 4. **Second labeller** for the gold labels, ideally a Business Analyst: **[TO FILL]**.
 5. **Cold-cache timing** on the higher-limit key: **[TO FILL]**.
+6. **Version compare on real revisions.** Try it on two real versions of a requirements document and
+   note how many "reworded" matches are correct: **[TO FILL]**.
