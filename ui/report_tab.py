@@ -1,4 +1,8 @@
 import streamlit as st
+import pandas as pd
+
+from compare import compare_results, to_csv as compare_to_csv
+from session_io import SessionError, from_json
 from audit import to_csv as audit_to_csv
 from export.report import build_sections, to_csv, to_docx, to_markdown
 from export.jira import to_jira_csv
@@ -53,6 +57,40 @@ def render_report_tab():
         mime="text/markdown",
         width="stretch",
     )
+    st.markdown("**Compare with an earlier version**")
+    st.caption("Upload a session file you saved earlier. The app compares it with the analysis open now "
+               "and shows what is unchanged, reworded, new or removed.")
+    earlier = st.file_uploader("Earlier session (.json)", type=["json"], key="compare_upload")
+    if earlier is not None:
+        try:
+            previous, _ = from_json(earlier.getvalue().decode("utf-8-sig"))
+        except (SessionError, UnicodeDecodeError) as exc:
+            st.error(str(exc) if isinstance(exc, SessionError) else "This file is not a text file.")
+        else:
+            comparison = compare_results(previous, result)
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Unchanged", comparison.count("unchanged"))
+            c2.metric("Reworded", comparison.count("reworded"))
+            c3.metric("New", comparison.count("new"))
+            c4.metric("Removed", comparison.count("removed"))
+            show = st.multiselect("Show", ["new", "reworded", "removed", "unchanged"],
+                                  default=["new", "reworded", "removed"], key="compare_show")
+            st.dataframe(
+                pd.DataFrame([
+                    {"change": r.status, "earlier": r.old_text, "now": r.new_text,
+                     "issues added": ", ".join(r.issues_added),
+                     "issues resolved": ", ".join(r.issues_resolved)}
+                    for r in comparison.rows if r.status in show
+                ]),
+                hide_index=True,
+                width="stretch",
+            )
+            st.download_button(
+                "Download comparison (.csv)",
+                data=compare_to_csv(comparison).encode("utf-8-sig"),
+                file_name=f"{base}_comparison.csv",
+                mime="text/csv",
+            )
 
     st.markdown("**Send to a tracker**")
     st.caption("Rows for Jira or similar tools. Only reviewed (accepted or edited) suggestions are included; "
