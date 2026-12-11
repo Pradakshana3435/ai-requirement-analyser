@@ -51,6 +51,7 @@ def render_inventory() -> None:
         [
             {
                 "ID": r.req_id,
+                "Stable ID": r.stable_id or "",
                 "Type": _type_name(r),
                 "Requirement": r.text,
                 "Source": f"{r.source_span.start}-{r.source_span.end}" if r.source_span else "",
@@ -68,7 +69,7 @@ def render_inventory() -> None:
         df,
         hide_index=True,
         width="stretch",
-        disabled=["ID", "Source", "Status"],
+        disabled=["ID", "Stable ID", "Source", "Status"],
         column_config={
             "Type": st.column_config.SelectboxColumn("Type", options=TYPES, required=True),
             "Requirement": st.column_config.TextColumn("Requirement", width="large"),

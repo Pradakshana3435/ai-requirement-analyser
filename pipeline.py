@@ -10,6 +10,7 @@ from llm.client import LLMError
 from models import AnalysisResult, Document
 from stable_ids import assign_stable_ids
 from validate.new_facts import check_new_facts
+from stable_ids import assign_stable_ids
 import config
 
 ProgressFn = Callable[[str, float], None]
@@ -24,11 +25,8 @@ def _safe(label: str, fn, default, result: AnalysisResult):
         return default
 
 
-def run_analysis(
-    doc: Document,
-    progress: Optional[ProgressFn] = None,
-    previous: Optional[AnalysisResult] = None,
-) -> AnalysisResult:
+def run_analysis(doc: Document, progress: Optional[ProgressFn] = None,
+                 previous: Optional[AnalysisResult] = None) -> AnalysisResult:
     """Analyse a document. If `previous` (an earlier result for an earlier version of the
     same document) is given, requirements that match one in it keep its stable_id."""
     def step(name: str, fraction: float) -> None:
