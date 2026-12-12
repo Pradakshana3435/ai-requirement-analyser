@@ -129,6 +129,48 @@ not changed after seeing these results.
   provider's daily token limit partway through the held-out runs.
 - Same limits as the rest of this report: small samples, labels written by the author.
 
+## 3c. Business Analyst ratings
+
+One Business Analyst rated a sample of the tool's output using the two rating sheets in
+`output/eval` (`review_sheet.csv`, `findings_sheet.csv`). Rater: **<role, years of experience>**.
+The sample was drawn from the 22 tuned documents: 35 reported issues (equal quota per kind;
+only 3 duplicates exist) and 40 suggestions. The rater saw the requirement text and its source
+sentence for every row. Ratings: `data/eval/ratings`. Summary: `python tools/ba_summary.py`.
+
+**Reported issues: is the issue real, and is it useful? (1 to 5)**
+
+| Kind | Rows | Real issue | 95% range | Avg usefulness |
+| --- | --- | --- | --- | --- |
+| ambiguous | 8 | 88% (7/8) | 53% to 98% | 3.38 |
+| incomplete | 8 | 88% (7/8) | 53% to 98% | 3.88 |
+| non-testable | 8 | 88% (7/8) | 53% to 98% | 3.00 |
+| conflict | 8 | 88% (7/8) | 53% to 98% | 4.62 |
+| duplicate | 3 | 100% (3/3) | 44% to 100% | 3.67 |
+| all rows | 35 | 89% (31/35) | 74% to 95% | 3.71 |
+
+**Suggestions: is it accurate, and is it useful? (1 to 5)**
+
+| Kind | Rows | Accurate | 95% range | Avg usefulness |
+| --- | --- | --- | --- | --- |
+| clarification question | 9 | 100% (9/9) | 70% to 100% | 3.56 |
+| user story | 10 | 90% (9/10) | 60% to 98% | 3.60 |
+| improved requirement | 11 | 91% (10/11) | 62% to 98% | 1.64 |
+| acceptance criteria | 10 | 70% (7/10) | 40% to 89% | 2.60 |
+| all rows | 40 | 88% (35/40) | 74% to 95% | 2.80 |
+
+How to read this:
+
+- **The issues reported are mostly real (89%),** which agrees with the author's earlier rating
+  (adjusted precision 88.5%) and supports the view that the raw precision of 64.8% understates
+  quality, because many unplanted findings are genuine.
+- **Suggestions are accurate but often not useful.** Improved requirements were rated 1.64 out of
+  5: the tool often rewords a requirement without adding information. Acceptance criteria were the
+  least accurate (70%) and rated 2.60. Clarification questions and user stories were the most useful
+  (about 3.6).
+- **Limits:** one rater; 8 to 11 rows per kind, so the ranges are wide; the sample comes from the
+  documents used to tune the prompts; the equal quota per kind means "all rows" is not an
+  overall rate; there is no second rater, so agreement between raters is unknown.
+
 ## 4. Changes made during evaluation and their effect
 
 | Change | Reason | Effect |
@@ -185,6 +227,9 @@ most planted problems (88.8% recall) and avoids most invented facts. Its main we
 detecting what is missing from a short requirement and over-reporting issues (which the analyst
 must review). Results on five unseen documents were consistent with those on the tuned set. It is suitable as an assistant that proposes findings for human review, which is
 how the application is designed to be used.
+A Business Analyst rated 89% of the sampled issues as real, but rated the improved requirements
+and acceptance criteria as only marginally useful (1.6 and 2.6 out of 5), so the issue detection is
+the stronger half of the tool.
 
 ## 7b. Modules added after the evaluation
 
@@ -208,9 +253,9 @@ by the evaluation set. Specifically:
 
 1. **Adjusted precision.** Done by the author: 29 of 43 unmatched findings valid, adjusted
    precision 88.5%. Optional: a second person rates the same rows to check agreement.
-2. **BA usefulness.** A Business Analyst rates the rows of `output/eval/review_sheet.csv`
-   (usefulness 1 to 5, accurate yes or no). Average usefulness: **[TO FILL]**; share accurate:
-   **[TO FILL]**; raters: **[TO FILL]**.
+2. **BA usefulness.** Done by one Business Analyst on 35 issues and 40 suggestions (section 3c).
+   Reported issues: 89% real, average usefulness 3.71 out of 5. Suggestions: 88% accurate, average
+   usefulness 2.80 out of 5. Rater: <role, years>. A second rater would show how much raters agree.
 3. **Held-out test.** Done for 5 documents (section 3b). Optional: add documents written by an
    independent person, ideally from real (sanitised) material.
 4. **Second labeller** for the gold labels, ideally a Business Analyst: **[TO FILL]**.
