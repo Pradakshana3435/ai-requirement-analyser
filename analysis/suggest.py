@@ -1,4 +1,5 @@
 import re
+from difflib import SequenceMatcher
 from collections import defaultdict
 from typing import List, Optional, Tuple
 from llm.parallel import map_batches
@@ -12,19 +13,47 @@ BATCH_SIZE = 5
 MAX_ITEMS = 3  # criteria / questions kept per requirement
 FLAGGED_ABOVE = 30
 
+TRIVIAL_SIMILARITY = 0.85  # a rewrite this close to the source adds nothing
+
+
+def _norm(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).split())
+
+
+def _is_trivial_rewrite(source: str, rewrite: str) -> bool:
+    """True if the 'improved' requirement is just the source with a comma, synonym or filler added.
+    A rewrite that adds a [TBD: ...] placeholder always counts as a real change."""
+    if "[TBD" in rewrite:
+        return False
+    return SequenceMatcher(None, _norm(source), _norm(rewrite)).ratio() >= TRIVIAL_SIMILARITY
+
 SYSTEM_PROMPT = """You are a senior business analyst. For each requirement, produce suggestions that
 help a Business Analyst finalise it. You may use ONLY information present in the requirement text.
 
 For each requirement return:
-- improved_requirement: a clearer, testable rewrite of the statement. Use the same facts. When a
-  needed detail is missing (a number, limit, role, method, deadline), write a placeholder such as
-  [TBD: response time limit] instead of inventing a value. If the statement is already clear, return "".
+- improved_requirement: ONLY when the requirement's known issues show a real problem (vague wording,
+  a missing detail, or no measurable target). The rewrite must resolve that problem: replace vague
+  words with a measurable target or put a placeholder such as [TBD: response time limit] where a
+  needed value is missing (a number, limit, role, method, deadline). It must keep the same scope: do
+  not change what is covered (for example do not turn "date" into "date range") and do not add
+  limits, names or conditions that are not in the text. Do NOT just reword: adding a comma, swapping
+  a synonym, or adding filler such as "in the system" is not an improvement. If the requirement has
+  no known issue, or you cannot improve it without inventing facts, return "".
 - user_story: "As a <role>, I want <goal>, so that <benefit>." Only for functional requirements or
   rules that serve a user goal; otherwise "". If the role or benefit is not stated, write
   [role not stated] or [benefit not stated] instead of guessing.
 - acceptance_criteria: 1 to 4 items in the form "Given <context>, When <action>, Then <outcome>".
-  Use only what the text supports; use [TBD: ...] placeholders for missing values. If the
-  requirement is too vague to test, return an empty list.
+  Rules:
+  * Use only things the requirement names. Do not invent screens, buttons, lists, fields, limits,
+    radii, states or messages. Refer to them generically ("the system", "the member").
+  * Where a criterion needs a value or behaviour the text does not give, write [TBD: ...] instead of
+    making one up.
+  * Cover every action in the requirement with its own criterion (for example "create and update"
+    needs both). Keep the timing the text gives (during versus after).
+  * Include one criterion for a failure or edge case (invalid input, nothing found, not allowed,
+    unavailable). If the text does not say what should happen, write the outcome as [TBD: ...].
+  * Do not just restate the requirement as a criterion. If the requirement is too vague to test,
+    return an empty list.
 - clarification_questions: 1 to 4 short questions that would resolve the missing or unclear
   information, including the known issues listed for the requirement.
 
@@ -102,7 +131,9 @@ def _suggest_batch(batch: List[Requirement], findings_by_req) -> Tuple[List[Sugg
                     Suggestion(req_id=req.req_id, kind=kind, content=content, evidence=evidence)
                 )
 
-        add(SuggestionKind.IMPROVED_REQUIREMENT, item.improved_requirement)
+        improved = (item.improved_requirement or "").strip()
+        if improved and not _is_trivial_rewrite(source_text(req), improved):
+            add(SuggestionKind.IMPROVED_REQUIREMENT, improved)
         add(SuggestionKind.USER_STORY, item.user_story)
         for text in (item.acceptance_criteria or [])[:MAX_ITEMS]:
             add(SuggestionKind.ACCEPTANCE_CRITERIA, text)
