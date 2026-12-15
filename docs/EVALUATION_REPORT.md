@@ -132,7 +132,7 @@ not changed after seeing these results.
 ## 3c. Business Analyst ratings
 
 One Business Analyst rated a sample of the tool's output using the two rating sheets in
-`output/eval` (`review_sheet.csv`, `findings_sheet.csv`). Rater: **<role, years of experience>**.
+`output/eval` (`review_sheet.csv`, `findings_sheet.csv`). Rater: **<Business Analyst, 7>**.
 The sample was drawn from the 22 tuned documents: 35 reported issues (equal quota per kind;
 only 3 duplicates exist) and 40 suggestions. The rater saw the requirement text and its source
 sentence for every row. Ratings: `data/eval/ratings`. Summary: `python tools/ba_summary.py`.
