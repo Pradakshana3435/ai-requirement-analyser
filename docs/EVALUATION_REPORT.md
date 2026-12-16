@@ -171,6 +171,41 @@ How to read this:
   documents used to tune the prompts; the equal quota per kind means "all rows" is not an
   overall rate; there is no second rater, so agreement between raters is unknown.
 
+## Improving suggestions after the BA review
+
+The BA rated improved requirements 1.64 out of 5 and acceptance criteria 2.60 out of 5.
+The notes showed that many improved requirements were copies of the source or cosmetic
+changes (a comma, a synonym), and that some acceptance criteria invented details. Two
+changes were made to the suggestion step only: a code filter that drops a rewrite when it
+is at least 85% similar to the source (unless it contains a [TBD] placeholder), and a
+stricter prompt. The prompt says to rewrite only when the known issues show a real
+problem, to keep the same scope, to use only things the requirement names in acceptance
+criteria, to use [TBD] for missing values, and to include a failure case.
+
+Measured on the 22 tuned documents, with the same model and the same documents:
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Improved requirements produced | 166 | 87 |
+| Near copies of the source (similarity of 95% or more) | 65 (39%) | 1 (1%) |
+| Suggestions flagged as unsupported by the new-fact check | 16.3% | 13.6% |
+| Pipeline warnings | 5 | 0 |
+
+Issue detection did not change as a result of this work, because findings are produced
+before suggestions. The difference between the earlier baseline and this run for issue
+precision comes from the vague-word detector (section 5), not from the suggestion fix.
+
+**Limits of this result.**
+- The near-copy rate only measures one failure. It does not show that the remaining
+  rewrites are good. The BA has not yet re-rated them.
+- Nothing has been measured for acceptance criteria. The prompt change is untested
+  beyond the unsupported-fact check, and the BA's score of 2.60 stands until a fresh
+  sample is rated.
+- The filter and prompt were written after looking at these same 22 documents, so this
+  is not an independent test.
+- The tool no longer rewrites requirements that have no finding. Some of those 69
+  earlier rewrites may have been useful; this has not been checked.
+
 ## 4. Changes made during evaluation and their effect
 
 | Change | Reason | Effect |
