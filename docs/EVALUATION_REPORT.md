@@ -191,6 +191,14 @@ Measured on the 22 tuned documents, with the same model and the same documents:
 | Suggestions flagged as unsupported by the new-fact check | 16.3% | 13.6% |
 | Pipeline warnings | 5 | 0 |
 
+The same measurement on the 5 held-out documents, which were not used to write the filter or
+the prompt:
+
+| Measure (held-out) | Before | After |
+| --- | --- | --- |
+| Improved requirements produced | 53 | 31 |
+| Near copies of the source (similarity of 95% or more) | 22 (42%) | 0 (0%) |
+
 Issue detection did not change as a result of this work, because findings are produced
 before suggestions. The difference between the earlier baseline and this run for issue
 precision comes from the vague-word detector (section 5), not from the suggestion fix.
@@ -201,8 +209,10 @@ precision comes from the vague-word detector (section 5), not from the suggestio
 - Nothing has been measured for acceptance criteria. The prompt change is untested
   beyond the unsupported-fact check, and the BA's score of 2.60 stands until a fresh
   sample is rated.
-- The filter and prompt were written after looking at these same 22 documents, so this
-  is not an independent test.
+- The filter and prompt were written after looking at the 22 tuned documents, so that result
+  is not independent. The held-out result is a fair check, but it covers only 5 documents
+  and 31 rewrites, so it shows the fix is not specific to the tuned set, not how large the
+  effect is.
 - The tool no longer rewrites requirements that have no finding. Some of those 69
   earlier rewrites may have been useful; this has not been checked.
 
