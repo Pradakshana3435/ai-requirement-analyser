@@ -199,6 +199,8 @@ the prompt:
 | Improved requirements produced | 53 | 31 |
 | Near copies of the source (similarity of 95% or more) | 22 (42%) | 0 (0%) |
 
+One held-out suggestion (in held_01) was left unchecked by the new-fact step after a failed model call, so the tool marked it unsupported to be safe. This does not affect the near-copy result (0 of 31), only the unsupported-rate figure by one item.
+
 Issue detection did not change as a result of this work, because findings are produced
 before suggestions. The difference between the earlier baseline and this run for issue
 precision comes from the vague-word detector (section 5), not from the suggestion fix.
